@@ -1,0 +1,134 @@
+<app-page-hero key="contact" />
+<section class="section">
+  <div class="app-container app-narrow">
+    <header class="section-head">
+      <h1 class="section-title">{{ "contactPage" | translate }}</h1>
+      <p class="muted">{{ "contactSub" | translate }}</p>
+    </header>
+
+    <div class="contact-info">
+      <div class="contact-info__row">
+        <span class="contact-info__label">{{ "contactEmail" | translate }}</span>
+        <a href="mailto:{{ email }}">{{ email }}</a>
+      </div>
+      <div class="contact-info__row">
+        <span class="contact-info__label">{{ "contactPhone" | translate }}</span>
+        <a href="tel:{{ phone }}">{{ phone }}</a>
+      </div>
+      <div class="contact-info__row">
+        <span class="contact-info__label">{{ "contactHours" | translate }}</span>
+        <span>{{ "contactWorkingHours" | translate }}</span>
+      </div>
+    </div>
+
+    <div class="contact-form-section">
+      <h2 class="section-title">{{ "contactSendMessage" | translate }}</h2>
+      
+      @if (submitSuccess()) {
+        <div class="contact-success">
+          <p>{{ "contactSent" | translate }}</p>
+        </div>
+      }
+
+      @if (submitError()) {
+        <div class="contact-error">
+          <p>{{ submitError() }}</p>
+        </div>
+      }
+
+      <form (ngSubmit)="submitContact()" class="contact-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="name">{{ "contactName" | translate }} *</label>
+            <input 
+              type="text" 
+              id="name" 
+              [ngModel]="contactName()" 
+              (ngModelChange)="contactName.set($event)"
+              name="name" 
+              required
+              placeholder="{{ 'contactNamePlaceholder' | translate }}"
+            />
+          </div>
+          <div class="form-group">
+            <label for="email">{{ "contactEmail" | translate }} *</label>
+            <input 
+              type="email" 
+              id="email" 
+              [ngModel]="contactEmail()" 
+              (ngModelChange)="contactEmail.set($event)"
+              name="email" 
+              required
+              placeholder="{{ 'contactEmailPlaceholder' | translate }}"
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phone">{{ "contactPhone" | translate }}</label>
+            <input 
+              type="tel" 
+              id="phone" 
+              [ngModel]="contactPhone()" 
+              (ngModelChange)="contactPhone.set($event)"
+              name="phone" 
+              placeholder="{{ 'contactPhonePlaceholder' | translate }}"
+            />
+          </div>
+          <div class="form-group">
+            <label for="subject">{{ "contactSubject" | translate }} *</label>
+            <input 
+              type="text" 
+              id="subject" 
+              [ngModel]="contactSubject()" 
+              (ngModelChange)="contactSubject.set($event)"
+              name="subject" 
+              required
+              placeholder="{{ 'contactSubjectPlaceholder' | translate }}"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="message">{{ "contactMessage" | translate }} *</label>
+          <textarea 
+            id="message" 
+            [ngModel]="contactMessage()" 
+            (ngModelChange)="contactMessage.set($event)"
+            name="message" 
+            required
+            rows="5"
+            placeholder="{{ 'contactMessagePlaceholder' | translate }}"
+          ></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting()">
+          @if (isSubmitting()) {
+            {{ "contactSending" | translate }}...
+          } @else {
+            {{ "contactSend" | translate }}
+          }
+        </button>
+      </form>
+    </div>
+
+    @if (stores().length) {
+      <h2 class="section-title">{{ "contactStoreLocations" | translate }}</h2>
+      <div class="stores-grid">
+        @for (s of stores(); track s.id) {
+          <div class="store-card card">
+            <h3 class="store-card__name">{{ lang() === 'ar' ? s.name_ar : s.name }}</h3>
+            <p class="store-card__addr muted">{{ lang() === 'ar' ? s.address_ar : s.address }}</p>
+            <p class="store-card__phone">{{ s.phone }}</p>
+            <div class="store-card__services">
+              @for (svc of s.services; track svc) {
+                <span class="store-card__service">{{ svc }}</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,120 @@
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">B</div>
+    <div class="nav-icon active" title="POS">▦</div>
+    <div class="nav-icon" title="Bills">◷</div>
+    <div class="nav-icon" title="Settings">⚙</div>
+    <div class="avatar">A</div>
+  </aside>
+
+  <main class="main">
+    <section class="catalog">
+      <header class="header">
+        <div>
+          <p class="eyebrow">Welcome to Bab Al Awir</p>
+          <h1>Bab Al Awir Supermarket POS</h1>
+          <p class="sub">Grocery checkout • Prices in AED • MSSQL + Photino.NET desktop</p>
+        </div>
+        <div class="header-actions">
+          <input class="search" type="text" placeholder="Search groceries, SKU, barcode..." [(ngModel)]="search" />
+          <div class="scan-box">
+            <input class="scan-input" type="text" placeholder="Scan / enter barcode" [(ngModel)]="manualCode" (keyup.enter)="scanManual()" />
+            <button class="btn-primary" (click)="scanManual()">Scan</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="categories">
+        <button class="pill" [class.active]="activeCategory === 'All'" (click)="activeCategory='All'">All</button>
+        <button class="pill" *ngFor="let c of categories; trackBy: trackByCategory" [class.active]="activeCategory === c" (click)="activeCategory=c">{{ c }}</button>
+      </div>
+
+      <div *ngIf="loading" class="state">Loading products from database...</div>
+      <div *ngIf="!loading && loadError" class="state error">
+        <p>{{ loadError }}</p>
+        <button class="btn-secondary" (click)="loadProducts()">Retry</button>
+      </div>
+      <div *ngIf="!loading && !loadError && filteredProducts.length === 0" class="state">No products found.</div>
+
+      <div class="grid" *ngIf="!loading && !loadError">
+        <article class="product" *ngFor="let p of filteredProducts; trackBy: trackByProductId" (click)="addProduct(p)">
+          <div class="product-image">
+            <span class="emoji">{{ emoji(p.categoryId) }}</span>
+            <img loading="lazy" decoding="async" *ngIf="p.imageUrl" [src]="p.imageUrl" [alt]="p.name" (error)="$any($event.target).style.display='none'" />
+            <span class="unit-badge">{{ unitLabel(p.unitName) }}</span>
+            <span class="low-badge" *ngIf="p.stock.quantity <= p.stock.threshold">Low stock</span>
+          </div>
+          <div class="product-body">
+            <h3>{{ p.name }}</h3>
+            <p class="meta">{{ p.categoryId || 'Grocery' }} • {{ p.sku || 'No SKU' }}</p>
+            <div class="product-foot">
+              <span class="price">{{ formatAed(p.price.sell) }}</span>
+              <button class="add-btn" (click)="addProduct(p); $event.stopPropagation()">+</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="scan-msg" *ngIf="scanMessage" [class.warn]="scanTone==='warn'" [class.ok]="scanTone==='ok'">{{ scanMessage }}</div>
+      <div class="hw-row">
+        <span class="muted small">{{ hardwareStatus || 'Hardware: scanner + receipt printer + cash drawer (AED)' }}</span>
+        <div class="hw-actions">
+          <button class="btn-secondary small-btn" (click)="printLastReceipt()" [disabled]="!lastBillId">Print Last Receipt</button>
+          <button class="btn-secondary small-btn" (click)="openDrawer()">Open Cash Drawer</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="cart">
+      <div class="cart-head">
+        <div>
+          <h2>Shopping Cart</h2>
+          <p class="muted">{{ itemCount }} item{{ itemCount === 1 ? '' : 's' }} in cart</p>
+        </div>
+        <button class="link-btn" (click)="clearCart()">Clear</button>
+      </div>
+
+      <div class="cart-items">
+        <div class="empty-cart" *ngIf="cart.length === 0">
+          <div class="empty-icon">🛒</div>
+          <p class="empty-title">Your cart is empty</p>
+          <p class="muted">Add groceries or scan a barcode</p>
+        </div>
+
+        <div class="cart-item" *ngFor="let item of cart; trackBy: trackByCartId">
+          <div class="cart-thumb"><span>{{ emoji(item.categoryId) }}</span></div>
+          <div class="cart-info">
+            <div class="cart-name">{{ item.name }}</div>
+            <div class="muted small">{{ item.unitName || 'Each' }}</div>
+            <div class="cart-price">{{ formatAed(item.price) }}</div>
+          </div>
+          <div class="qty">
+            <button (click)="changeQty(item.id, -1)">−</button>
+            <span>{{ item.quantity }}</span>
+            <button (click)="changeQty(item.id, 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="totals">
+        <div class="row"><span>Subtotal</span><span>{{ formatAed(subtotal) }}</span></div>
+        <div class="row"><span>VAT (5%)</span><span>{{ formatAed(tax) }}</span></div>
+        <div class="row total"><span>Total</span><span>{{ formatAed(grandTotal) }}</span></div>
+
+        <div class="pay-methods">
+          <button class="pay-method" [class.selected]="paymentMethod==='cash'" (click)="paymentMethod='cash'">💵 Cash</button>
+          <button class="pay-method" [class.selected]="paymentMethod==='card'" (click)="paymentMethod='card'">💳 Card</button>
+          <button class="pay-method" [class.selected]="paymentMethod==='qr'" (click)="paymentMethod='qr'">▣ QR</button>
+          <button class="pay-method" [class.selected]="paymentMethod==='transfer'" (click)="paymentMethod='transfer'">⇄ Transfer</button>
+        </div>
+
+        <p class="error-msg" *ngIf="paymentError">{{ paymentError }}</p>
+        <p class="ok-msg" *ngIf="lastBillId">Last bill: {{ lastBillId }} • {{ formatAed(lastBillTotal) }}</p>
+
+        <button class="checkout" [disabled]="cart.length === 0 || !paymentMethod || checkingOut" (click)="checkout()">
+          {{ checkingOut ? 'Processing...' : ('Checkout • ' + formatAed(grandTotal)) }}
+        </button>
+      </div>
+    </aside>
+  </main>
+</div>

@@ -1,0 +1,37 @@
+# Build outputs
+**/bin/
+**/obj/
+**/dist/
+**/out/
+**/publish/
+
+# Dependencies
+**/node_modules/
+
+# IDE / tooling
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.swp
+.DS_Store
+
+# Angular
+frontend/.angular/
+
+# Env / local
+*.env
+*.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Misc
+*.tmp
+*.temp
+Thumbs.db
