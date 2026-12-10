@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { CheckoutRequest, CheckoutResponse, Product, ScanItemResponse } from './pos.models';
+import { BillSummary, CheckoutRequest, CheckoutResponse, Product, ScanItemResponse } from './pos.models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -33,5 +33,9 @@ export class ApiService {
 
   printReceipt(billId: string, openCashDrawer = false): Observable<any> {
     return this.http.post<any>(`${this.base}/hardware/receipt/print`, { billId, openCashDrawer });
+  }
+
+  getBills(take = 50): Observable<BillSummary[]> {
+    return this.http.get<BillSummary[]>(`${this.base}/pos/bills`, { params: { take } });
   }
 }

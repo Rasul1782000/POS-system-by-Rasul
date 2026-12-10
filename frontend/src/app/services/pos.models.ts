@@ -81,3 +81,15 @@ export interface HardwareStatus {
   cashDrawerEnabled: boolean;
   message: string;
 }
+
+export interface BillSummary {
+  id: string;
+  storeId: string;
+  createdAt: string;
+  subtotal: number;
+  tax: number;
+  discount: number;
+  total: number;
+  paymentMethod: string;
+  itemCount: number;
+}

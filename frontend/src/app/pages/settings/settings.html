@@ -1,0 +1,53 @@
+<div class="app">
+  <app-sidebar></app-sidebar>
+
+  <main class="page">
+    <header class="header">
+      <div>
+        <p class="eyebrow">System</p>
+        <h1>Settings</h1>
+        <p class="sub">Store, server, and hardware configuration overview.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-secondary" (click)="loadHardware()">Refresh status</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Store</h2>
+        <div class="row"><span class="label">Store name</span><span class="value">Bab Al Awir Supermarket</span></div>
+        <div class="row"><span class="label">Currency</span><span class="value">AED</span></div>
+        <div class="row"><span class="label">VAT</span><span class="value">5%</span></div>
+      </section>
+
+      <section class="card">
+        <h2>Server</h2>
+        <div class="row"><span class="label">API base URL</span><span class="value mono">{{ apiBaseUrl }}</span></div>
+        <div class="row"><span class="label">Health check</span><span class="value mono">/health</span></div>
+        <p class="hint">The POS frontend uses this API for products, scanning, checkout, bills, and hardware actions.</p>
+      </section>
+
+      <section class="card">
+        <h2>Hardware</h2>
+        <div *ngIf="loading" class="muted">Loading hardware status...</div>
+        <div *ngIf="!loading && hardwareError" class="error">{{ hardwareError }}</div>
+        <ng-container *ngIf="!loading && hardware">
+          <div class="row"><span class="label">Printer configured</span><span class="value">{{ hardware.printerConfigured ? 'Yes' : 'No' }}</span></div>
+          <div class="row"><span class="label">Printer name</span><span class="value">{{ hardware.printerName || 'Not set' }}</span></div>
+          <div class="row"><span class="label">Cash drawer</span><span class="value">{{ hardware.cashDrawerEnabled ? 'Enabled' : 'Not enabled' }}</span></div>
+          <div class="row" *ngIf="hardware.message"><span class="label">Status</span><span class="value">{{ hardware.message }}</span></div>
+        </ng-container>
+        <div class="actions">
+          <button class="btn-secondary" (click)="openDrawer()">Test cash drawer</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Account</h2>
+        <div class="row"><span class="label">Default admin</span><span class="value">admin@supermarket.com</span></div>
+        <p class="hint">Use the configured admin account for local management access.</p>
+      </section>
+    </div>
+  </main>
+</div>

@@ -3,11 +3,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { CartItem, Product } from '../../services/pos.models';
+import { environment } from '../../../environments/environment';
+import { SidebarComponent } from '../../components/sidebar/sidebar';
 
 @Component({
   selector: 'app-pos-page',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SidebarComponent],
   templateUrl: './pos.html',
   styleUrl: './pos.scss',
 })
@@ -29,6 +31,7 @@ export class PosPageComponent implements OnInit {
   lastBillId = '';
   lastBillTotal = 0;
   hardwareStatus = '';
+  previewProduct: Product | null = null;
   private lastScan = { code: '', time: 0 };
 
   ngOnInit(): void {
@@ -67,7 +70,7 @@ export class PosPageComponent implements OnInit {
       next: (data) => { this.products = data; this.loading = false; },
       error: (err) => {
         console.error(err);
-        this.loadError = 'Unable to load items from database. Make sure the backend is running on MSSQL and port 5002.';
+        this.loadError = 'Unable to load products. Please make sure the POS server is running and try again.';
         this.products = [];
         this.loading = false;
       }
@@ -209,18 +212,42 @@ export class PosPageComponent implements OnInit {
     });
   }
 
+  resolveImageUrl(url: string): string {
+    if (!url) return '';
+    if (/^(https?:)?\/\//i.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return url;
+    const apiBase = (environment.apiBaseUrl || '').replace(/\/+$/, '');
+    const origin = apiBase.replace(/\/api$/i, '');
+    return url.startsWith('/') ? `${origin}${url}` : `${origin}/${url}`;
+  }
+
+  openImage(product: Product, event?: Event): void {
+    event?.stopPropagation();
+    if (!product.imageUrl) return;
+    this.previewProduct = product;
+  }
+
+  closeImage(): void {
+    this.previewProduct = null;
+  }
+
   formatAed(value: number): string {
     return `AED ${value.toFixed(2)}`;
   }
 
   emoji(category?: string): string {
     const map: Record<string, string> = {
-      'Dairy & Eggs': '🥛', 'Bakery': '🍞', 'Fresh Produce': '🥬', 'Meat & Seafood': '🥩',
-      'Pantry': '🥫', 'Frozen Foods': '🧊', 'Beverages': '🧃', 'Snacks': '🍫', 'Household': '🧻'
+      'Dairy & Eggs': '🥛',
+      'Bakery': '🥖',
+      'Fresh Produce': '🥬',
+      'Meat & Seafood': '🥩',
+      'Pantry': '🛒',
+      'Frozen Foods': '🧊',
+      'Beverages': '🥤',
+      'Snacks': '🍪',
+      'Household': '🧴'
     };
-    return (category && map[category]) || '🛒';
+    return (category && map[category]) || '🛍️';
   }
-
   unitLabel(unit?: string): string {
     if (!unit || unit === 'Each') return 'Each';
     return unit === 'kg' || unit === 'L' ? `per ${unit}` : unit;

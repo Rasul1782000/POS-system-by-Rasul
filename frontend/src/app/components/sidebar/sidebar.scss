@@ -1,0 +1,8 @@
+:host { display: contents; }
+.sidebar { width: 84px; background: rgba(255,255,255,0.9); border-right: 1px solid #e6efe9; display:flex; flex-direction:column; align-items:center; padding: 24px 0; gap: 14px; min-height: 100%; }
+.brand { width: 46px; height: 46px; border-radius: 16px; background: linear-gradient(135deg,#10b981,#15803d); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size: 22px; box-shadow: 0 10px 24px rgba(22,163,74,.25); margin-bottom: 24px; }
+.nav-icon { width: 42px; height: 42px; border-radius: 14px; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size: 20px; text-decoration:none; transition: all .15s ease; }
+.nav-icon:hover { background:#f0fdf4; color:#059669; }
+.nav-icon.active { background:#ecfdf5; color:#059669; box-shadow: inset 0 0 0 1px #d1fae5; }
+.avatar { margin-top:auto; width: 40px; height: 40px; border-radius: 999px; background: linear-gradient(135deg,#fde68a,#fdba74); display:flex; align-items:center; justify-content:center; color:#92400e; font-weight:700; }
+@media (max-width: 700px) { .sidebar { display:none; } }

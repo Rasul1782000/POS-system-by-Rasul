@@ -1,0 +1,53 @@
+<div class="app">
+  <app-sidebar></app-sidebar>
+
+  <main class="page">
+    <header class="header">
+      <div>
+        <p class="eyebrow">Sales history</p>
+        <h1>Bills</h1>
+        <p class="sub">Recent checkout bills and receipts.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-secondary" (click)="loadBills()">Refresh</button>
+      </div>
+    </header>
+
+    <div *ngIf="message" class="notice">{{ message }}</div>
+    <div *ngIf="loading" class="state">Loading bills...</div>
+    <div *ngIf="!loading && error" class="state error">
+      <p>{{ error }}</p>
+      <button class="btn-secondary" (click)="loadBills()">Retry</button>
+    </div>
+    <div *ngIf="!loading && !error && bills.length === 0" class="state">No bills yet. Completed checkouts will appear here.</div>
+
+    <div class="table-wrap" *ngIf="!loading && !error && bills.length > 0">
+      <table class="bills-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Bill ID</th>
+            <th>Items</th>
+            <th>Payment</th>
+            <th class="right">Subtotal</th>
+            <th class="right">VAT</th>
+            <th class="right">Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let b of bills; trackBy: trackByBillId">
+            <td class="muted">{{ formatDate(b.createdAt) }}</td>
+            <td class="mono">{{ b.id }}</td>
+            <td>{{ b.itemCount }}</td>
+            <td><span class="pill">{{ b.paymentMethod || 'Cash' }}</span></td>
+            <td class="right">{{ formatAed(b.subtotal) }}</td>
+            <td class="right">{{ formatAed(b.tax) }}</td>
+            <td class="right total">{{ formatAed(b.total) }}</td>
+            <td class="right"><button class="btn-link" (click)="printBill(b)">Print</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>

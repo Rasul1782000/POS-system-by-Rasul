@@ -1,11 +1,5 @@
 <div class="app">
-  <aside class="sidebar">
-    <div class="brand">B</div>
-    <div class="nav-icon active" title="POS">▦</div>
-    <div class="nav-icon" title="Bills">◷</div>
-    <div class="nav-icon" title="Settings">⚙</div>
-    <div class="avatar">A</div>
-  </aside>
+  <app-sidebar></app-sidebar>
 
   <main class="main">
     <section class="catalog">
@@ -13,7 +7,7 @@
         <div>
           <p class="eyebrow">Welcome to Bab Al Awir</p>
           <h1>Bab Al Awir Supermarket POS</h1>
-          <p class="sub">Grocery checkout • Prices in AED • MSSQL + Photino.NET desktop</p>
+          <p class="sub">Grocery checkout &bull; Prices in AED</p>
         </div>
         <div class="header-actions">
           <input class="search" type="text" placeholder="Search groceries, SKU, barcode..." [(ngModel)]="search" />
@@ -38,9 +32,11 @@
 
       <div class="grid" *ngIf="!loading && !loadError">
         <article class="product" *ngFor="let p of filteredProducts; trackBy: trackByProductId" (click)="addProduct(p)">
-          <div class="product-image">
+          <div class="product-image" [class.has-image]="!!p.imageUrl">
             <span class="emoji">{{ emoji(p.categoryId) }}</span>
-            <img loading="lazy" decoding="async" *ngIf="p.imageUrl" [src]="p.imageUrl" [alt]="p.name" (error)="$any($event.target).style.display='none'" />
+            <img loading="lazy" decoding="async" *ngIf="p.imageUrl" [src]="resolveImageUrl(p.imageUrl)" [alt]="p.name"
+              (error)="$any($event.target).style.display='none'" (click)="openImage(p, $event)" />
+            <button type="button" class="image-preview-btn" *ngIf="p.imageUrl" (click)="openImage(p, $event)" aria-label="Open image preview">View</button>
             <span class="unit-badge">{{ unitLabel(p.unitName) }}</span>
             <span class="low-badge" *ngIf="p.stock.quantity <= p.stock.threshold">Low stock</span>
           </div>
@@ -117,4 +113,15 @@
       </div>
     </aside>
   </main>
+
+  <div class="image-modal" *ngIf="previewProduct" (click)="closeImage()">
+    <div class="image-modal-card" (click)="$event.stopPropagation()">
+      <button type="button" class="image-modal-close" (click)="closeImage()" aria-label="Close image preview">x</button>
+      <img [src]="resolveImageUrl(previewProduct.imageUrl || '')" [alt]="previewProduct.name" class="image-modal-img" />
+      <div class="image-modal-meta">
+        <div class="image-modal-name">{{ previewProduct.name }}</div>
+        <div class="image-modal-sub">{{ previewProduct.categoryId || 'Grocery' }} · {{ formatAed(previewProduct.price.sell) }}</div>
+      </div>
+    </div>
+  </div>
 </div>

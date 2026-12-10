@@ -52,9 +52,9 @@ public class DataSeeder : IHostedService
         {
             var seeds = new[]
             {
-                new { Sku = "GRC-001", Name = "Full Cream Milk 1 L", Category = "Dairy & Eggs", Sell = 5.50m, Cost = 3.20m, Quantity = 60, Threshold = 12 },
-                new { Sku = "GRC-002", Name = "Low Fat Milk 1 L", Category = "Dairy & Eggs", Sell = 5.75m, Cost = 3.40m, Quantity = 42, Threshold = 10 },
-                new { Sku = "GRC-003", Name = "Greek Yogurt 500 g", Category = "Dairy & Eggs", Sell = 8.50m, Cost = 4.80m, Quantity = 36, Threshold = 8 },
+                new { Sku = "GRC-001", Name = "Full Cream Milk 1 L", Category = "Dairy & Eggs", Sell = 5.50m, Cost = 3.20m, Quantity = 60, Threshold = 12, ImageUrl = "/images/products/GRC-001.jpg" },
+                new { Sku = "GRC-002", Name = "Low Fat Milk 1 L", Category = "Dairy & Eggs", Sell = 5.75m, Cost = 3.40m, Quantity = 42, Threshold = 10, ImageUrl = "/images/products/GRC-002.jpg" },
+                new { Sku = "GRC-003", Name = "Greek Yogurt 500 g", Category = "Dairy & Eggs", Sell = 8.50m, Cost = 4.80m, Quantity = 36, Threshold = 8, ImageUrl = "/images/products/GRC-003.jpg" },
             };
 
             foreach (var s in seeds)
@@ -68,7 +68,8 @@ public class DataSeeder : IHostedService
                     Price = new Price { Sell = s.Sell, Cost = s.Cost },
                     Stock = new Stock { Quantity = s.Quantity, Threshold = s.Threshold },
                     Active = true,
-                    AllowNegativeStock = false
+                    AllowNegativeStock = false,
+                    ImageUrl = s.ImageUrl
                 };
                 context.Products.Add(product);
                 context.ProductBarcodes.Add(new ProductBarcode

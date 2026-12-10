@@ -5,6 +5,9 @@
 **/out/
 **/publish/
 
+# Generated desktop publish output (regenerate with dotnet publish)
+desktop-application/
+
 # Dependencies
 **/node_modules/
 
