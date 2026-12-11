@@ -11,7 +11,7 @@ class Program
     static int Main(string[] args)
     {
         var baseDir = AppContext.BaseDirectory;
-        var apiUrl = Environment.GetEnvironmentVariable("POS_API_URL") ?? "http://localhost:5002";
+        var apiUrl = Environment.GetEnvironmentVariable("POS_API_URL") ?? "https://localhost:5002";
         var startUrl = Environment.GetEnvironmentVariable("POS_START_URL") ?? apiUrl;
         var devUrl = Environment.GetEnvironmentVariable("POS_DEV_URL");
 

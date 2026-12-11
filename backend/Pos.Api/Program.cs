@@ -47,6 +47,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseHttpsRedirection();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
@@ -55,6 +56,9 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHub<PosHub>("/poshub");
 app.MapGet("/health", () => Results.Ok(new { ok = true, service = "Pos.Api", utc = DateTime.UtcNow }));
+
+// Unknown /api routes must return JSON 404, never the Angular index.html.
+app.MapFallback("/api/{**path}", (string path) => Results.NotFound(new { error = "not_found", path = "/api/" + path }));
 app.MapFallbackToFile("index.html");
 
 app.Run();

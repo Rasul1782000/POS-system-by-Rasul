@@ -34,7 +34,8 @@ export interface AuthPayload {
 @Injectable({ providedIn: "root" })
 export class ApiService {
   private http = inject(HttpClient);
-  private readonly baseUrl = environment.apiBaseUrl;
+  // Storefront endpoints are served by the .NET StorefrontController at /api/storefront.
+  private readonly baseUrl = environment.apiBaseUrl + "/storefront";
   private readonly CACHE_VERSION = "v2";
 
   private cacheGet<T>(key: string, url: string): Observable<ApiResponse<T>> {
