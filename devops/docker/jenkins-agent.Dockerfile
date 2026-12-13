@@ -3,7 +3,7 @@ FROM jenkins/inbound-agent:latest
 USER root
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates curl git gnupg python3 unzip xz-utils \
+        ca-certificates curl git gnupg libicu76 python3 unzip xz-utils \
     && rm -rf /var/lib/apt/lists/*
 
 # Docker CLI + Compose plugin (pipeline starts/stops disposable containers)
