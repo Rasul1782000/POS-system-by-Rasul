@@ -1,9 +1,9 @@
-/*
- * POS CI/CD pipeline.
- *
- * Linux agent requirements: Docker + Compose, .NET SDK 10, Node.js 24,
- * Python 3, Trivy, and kubectl for optional deployments.
- */
+
+
+
+
+
+
 pipeline {
     agent { label 'linux' }
 

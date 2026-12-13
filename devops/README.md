@@ -5,7 +5,7 @@ This directory contains deployment and CI/CD files for the POS application:
 - `docker/pos-system.Dockerfile` — one runtime image containing the Angular UI and .NET API.
 - `docker/compose.ci.yml` — disposable SQL Server and application stack for CI integration tests.
 - `scripts/smoke_test.py` — exercises the combined image and database with test-only products and sales.
-- `docker/` also retains standalone API/frontend and legacy Dockerfiles for reference.
+- `docker/` also retains standalone API/frontend Dockerfiles for reference.
 - `infra/terraform/` — Terraform configuration and Floci Azure emulator setup.
 - `infra/ansible/` — Ansible provisioning.
 - `k8s/` — Kubernetes manifests and usage notes.
