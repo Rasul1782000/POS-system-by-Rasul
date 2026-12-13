@@ -13,11 +13,29 @@ This directory contains deployment and CI/CD files for the POS application:
   `devops/Jenkinsfile` is a legacy copy kept for jobs configured with the old path.
 
 Configure Jenkins Pipeline jobs as **Pipeline script from SCM** with script path
-`Jenkinsfile` at the repository root (SCM: Git, branch `*/main`).
-The Linux agent needs Docker Compose, .NET SDK 10, Node.js 24, Python 3, Trivy,
-and kubectl if deployments are enabled. Add a Jenkins **Secret text** credential
-named `pos-ci-sql-password` for the temporary SQL Server container. Add a
-`docker-registry` username/password credential only when publishing images.
+`Jenkinsfile` at the repository root (SCM: Git, branch `*/main`). The pipeline
+uses `agent { label 'linux' }`.
+
+Add a Jenkins **Secret text** credential named `pos-ci-sql-password` for the
+temporary SQL Server container. Add a `docker-registry` username/password
+credential only when publishing images. The `Jenkinsfile` polls SCM (`H/5 * * * *`)
+so pushes to `main` trigger a build; the unit, build, and smoke-test stages run on
+every build.
+
+The Linux agent needs Git, Docker with Compose v2, .NET SDK 10, Node.js 24/npm,
+Python 3, Trivy, and kubectl if deployments are enabled. `docker/jenkins-agent.Dockerfile`
+builds an inbound-agent image with all of those tools. Example:
+
+```sh
+docker build -f devops/docker/jenkins-agent.Dockerfile -t pos-jenkins-agent:local devops/docker
+docker run -d --name pos-jenkins-agent --restart unless-stopped \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -e JENKINS_URL=http://<jenkins-host>:8080/ \
+  -e JENKINS_AGENT_NAME=pos-linux-agent \
+  -e JENKINS_SECRET=<agent-secret-from-Jenkins-node> \
+  -e JENKINS_AGENT_WORKDIR=/home/jenkins/agent \
+  pos-jenkins-agent:local
+```
 
 ## Pipeline plan
 
