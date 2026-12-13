@@ -223,7 +223,7 @@ pipeline {
         always {
             archiveArtifacts artifacts: 'backend-dotnet/**/backend-tests.trx', allowEmptyArchive: true
             sh 'MSSQL_SA_PASSWORD=cleanup-only docker compose -p "${CI_COMPOSE_PROJECT}" -f "${CI_COMPOSE_FILE}" down -v --remove-orphans'
-            echo "Pipeline finished for commit $(cat build-commit.txt 2>/dev/null || echo 'unknown')"
+            sh 'echo "Pipeline finished for commit $(cat build-commit.txt 2>/dev/null || echo unknown)"'
         }
         success { echo 'POS pipeline PASSED — unit tests, dependency/security scans, combined image, and DB-backed smoke tests.' }
         failure { echo 'POS pipeline FAILED — inspect the failing stage and test reports in the console log.' }
