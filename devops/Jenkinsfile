@@ -169,10 +169,13 @@ pipeline {
             }
         }
 
-        // 13. POS stack — start the named frontend/backend containers with a fresh database.
+        // 13. POS stack — reset any previous stack, then start the named frontend/backend containers.
         stage('POS — Start Stack') {
             steps {
-                sh 'docker compose -p pos-system -f "${POS_COMPOSE_FILE}" up -d --wait'
+                sh '''
+                    docker compose -p pos-system -f "${POS_COMPOSE_FILE}" down -v --remove-orphans || true
+                    docker compose -p pos-system -f "${POS_COMPOSE_FILE}" up -d --wait
+                ''' // down -v gives the smoke test a fresh database; up leaves containers running
             }
         }
 
@@ -206,10 +209,11 @@ pipeline {
 
     post {
         always {
-            // Always remove the disposable app/database stack; leave Floci running for inspection.
-            sh 'docker compose -p pos-system -f "${POS_COMPOSE_FILE}" down -v --remove-orphans || true'
+            // Leave the pos-system containers running so they are visible in Docker Desktop.
+            // The next build resets them in "POS — Start Stack".
+            sh 'docker compose -p pos-system -f "${POS_COMPOSE_FILE}" ps || true'
         }
-        success { echo 'POS pipeline PASSED — frontend, backend, Floci, and integration tests succeeded.' }
+        success { echo 'POS pipeline PASSED — containers pos-system-frontend / pos-system-backend are running.' }
         failure { echo 'POS pipeline FAILED — inspect the failing stage console output.' }
     }
 }
