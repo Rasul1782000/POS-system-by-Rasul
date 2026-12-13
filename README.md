@@ -172,10 +172,11 @@ Run:
 
 ## CI/CD + Infrastructure (Docker / Kubernetes)
 
-`devops/Jenkinsfile` is a multi-stage declarative pipeline for a **Linux** Jenkins
-agent with Docker Compose, .NET SDK 10, Node 24, Python 3, and Trivy. Set the
-Jenkins Pipeline script path to `devops/Jenkinsfile` and add a Secret text
-credential named `pos-ci-sql-password` for the temporary CI database.
+`Jenkinsfile` (repository root) is a multi-stage declarative pipeline for a
+**Linux** Jenkins agent with Docker Compose, .NET SDK 10, Node 24, Python 3, and
+Trivy. Configure the job as **Pipeline script from SCM** (Git, `*/main`, script
+path `Jenkinsfile`) and add a Secret text credential named `pos-ci-sql-password`
+for the temporary CI database.
 
 The pipeline checks the database first using an isolated SQL Server, audits NuGet
 and npm dependencies, scans source/secrets/infrastructure, runs backend and

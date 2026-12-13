@@ -9,9 +9,11 @@ This directory contains deployment and CI/CD files for the POS application:
 - `infra/terraform/` — Terraform configuration and Floci Azure emulator setup.
 - `infra/ansible/` — Ansible provisioning.
 - `k8s/` — Kubernetes manifests and usage notes.
-- `Jenkinsfile` — CI/CD pipeline.
+- `../Jenkinsfile` — canonical CI/CD pipeline at the repository root.
+  `devops/Jenkinsfile` is a legacy copy kept for jobs configured with the old path.
 
-Configure Jenkins Pipeline jobs to use `devops/Jenkinsfile` as the script path.
+Configure Jenkins Pipeline jobs as **Pipeline script from SCM** with script path
+`Jenkinsfile` at the repository root (SCM: Git, branch `*/main`).
 The Linux agent needs Docker Compose, .NET SDK 10, Node.js 24, Python 3, Trivy,
 and kubectl if deployments are enabled. Add a Jenkins **Secret text** credential
 named `pos-ci-sql-password` for the temporary SQL Server container. Add a
