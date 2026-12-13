@@ -1,0 +1,50 @@
+# Local Docker stack for the POS application.
+# Compose project "pos-system" groups the containers together in Docker Desktop.
+name: pos-system
+
+services:
+  # SQL Server used only by the disposable CI stack.
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: pos-system-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/1433'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+    networks:
+      - pos-system
+
+  # .NET API container, named after the application.
+  backend:
+    image: pos-system-backend:latest
+    container_name: pos-system-backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=PosDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=False;TrustServerCertificate=True"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - pos-system
+
+  # Angular UI container, named after the application; proxies /api and /health to the API.
+  frontend:
+    image: pos-system-frontend:latest
+    container_name: pos-system-frontend
+    ports:
+      - "127.0.0.1:${POS_CI_PORT:-18080}:8080"
+    depends_on:
+      - backend
+    networks:
+      - pos-system
+
+networks:
+  pos-system:
+    driver: bridge
