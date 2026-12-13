@@ -37,6 +37,19 @@ docker run -d --name pos-jenkins-agent --restart unless-stopped \
   pos-jenkins-agent:local
 ```
 
+The controller itself can run with the same tools and the host Docker socket so
+that `agent any` builds can call Docker directly:
+
+```sh
+docker build -f devops/docker/jenkins-controller.Dockerfile -t pos-jenkins:local devops/docker
+docker run -d --name jenkins --restart unless-stopped \
+  -p 8080:8080 -p 50000:50000 \
+  -v jenkins_home:/var/jenkins_home \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -u root \
+  pos-jenkins:local
+```
+
 ## Pipeline plan
 
 1. Check out the repository and verify the isolated SQL Server with `SELECT 1`.
