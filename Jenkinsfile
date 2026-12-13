@@ -23,6 +23,10 @@ pipeline {
         string(name: 'K8S_NAMESPACE', defaultValue: 'pos', description: 'Kubernetes namespace')
     }
 
+    triggers {
+        pollSCM('H/5 * * * *')
+    }
+
     environment {
         SYSTEM_IMAGE = "${params.REGISTRY}/pos-system"
         IMAGE_TAG = "${params.IMAGE_TAG}"
