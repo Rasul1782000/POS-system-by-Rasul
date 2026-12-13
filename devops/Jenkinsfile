@@ -10,42 +10,54 @@ pipeline {
         disableConcurrentBuilds()
     }
 
-    // Values reused by the build and the Floci checks.
+    // Shared values: image tag, Floci container details, and the disposable CI app stack.
     environment {
-        IMAGE           = "pos-system:${env.BUILD_NUMBER}" // POS image tag for this build
-        FLOCI_IMAGE     = 'floci/floci-az:latest'           // Azure emulator image
-        FLOCI_CONTAINER = 'floci-az'                        // emulator container name
+        IMAGE             = "pos-system:${env.BUILD_NUMBER}" // POS image tag for this build
+        FLOCI_IMAGE       = 'floci/floci-az:latest'           // Azure emulator image
+        FLOCI_CONTAINER   = 'floci-az'                        // emulator container name
+        CI_COMPOSE_FILE   = 'devops/docker/compose.ci.yml'    // disposable app + SQL Server stack
+        CI_COMPOSE_PROJECT = "pos-ci-${env.BUILD_NUMBER}"     // unique stack name per build
+        POS_CI_PORT       = '18080'                           // host port for the app
+        MSSQL_SA_PASSWORD = 'PosCI!Pass123'                   // throwaway CI database password
     }
 
     stages {
         // 1. Checkout — get the source code that will be tested and built.
         stage('Checkout') {
             steps {
-                checkout scm // clone the configured SCM branch
+                checkout scm
             }
         }
 
-        // 2. Frontend dependencies — install npm packages and check for vulnerable packages.
+        // 2. Frontend packages — install npm packages and fail on high/critical advisories.
         stage('Frontend — Dependencies') {
             steps {
                 dir('frontend-angular') {
                     sh 'npm ci'                       // clean install from package-lock.json
-                    sh 'npm audit --audit-level=high' // fail on high/critical npm advisories
+                    sh 'npm audit --audit-level=high' // check dependency/package vulnerabilities
                 }
             }
         }
 
-        // 3. Frontend code — compile the Angular app and run its unit tests.
-        stage('Frontend — Code Check & Unit Tests') {
+        // 3. Frontend code check — compile the Angular app to catch type/template errors.
+        stage('Frontend — Code Check') {
             steps {
                 dir('frontend-angular') {
-                    sh 'npm run build'              // type-check and build the production bundle
-                    sh 'npm test -- --watch=false' // run unit tests once, then exit
+                    sh 'npm run build' // strict type-check and production bundle build
                 }
             }
         }
 
-        // 4. Backend dependencies — restore NuGet packages and check for vulnerable packages.
+        // 4. Frontend tests — run the Angular/Vitest unit tests once.
+        stage('Frontend — Unit Tests') {
+            steps {
+                dir('frontend-angular') {
+                    sh 'npm test -- --watch=false' // run all *.spec.ts tests and exit
+                }
+            }
+        }
+
+        // 5. Backend packages — restore NuGet packages and fail on vulnerable packages.
         stage('Backend — Restore & Dependency Check') {
             steps {
                 dir('backend-dotnet') {
@@ -62,17 +74,25 @@ pipeline {
             }
         }
 
-        // 5. Backend code — build the solution and run the .NET unit tests.
-        stage('Backend — Build & Unit Tests') {
+        // 6. Backend build — compile the whole .NET solution in Release mode.
+        stage('Backend — Build') {
             steps {
                 dir('backend-dotnet') {
-                    sh 'dotnet build PosBackend.slnx -c Release --no-restore' // compile in Release mode
-                    sh 'dotnet test PosBackend.slnx -c Release --no-build'    // run the unit tests
+                    sh 'dotnet build PosBackend.slnx -c Release --no-restore'
                 }
             }
         }
 
-        // 6. Floci image — make sure the Azure emulator image is available on this node.
+        // 7. Backend tests — run the xUnit tests and collect code coverage.
+        stage('Backend — Unit Tests') {
+            steps {
+                dir('backend-dotnet') {
+                    sh 'dotnet test PosBackend.slnx -c Release --no-build --collect:"XPlat Code Coverage"'
+                }
+            }
+        }
+
+        // 8. Floci image — make sure the Azure emulator image is available on this node.
         stage('Floci — Image Check') {
             steps {
                 sh '''
@@ -87,7 +107,7 @@ pipeline {
             }
         }
 
-        // 7. Floci running — ensure the emulator is up and responding on port 4577.
+        // 9. Floci running — ensure the emulator is up and responding on port 4577.
         stage('Floci — Running Check') {
             steps {
                 sh '''
@@ -115,16 +135,58 @@ pipeline {
             }
         }
 
-        // 8. Build image — package the Angular UI and .NET API into one Docker image.
+        // 10. Build image — package the Angular UI and .NET API into one Docker image.
         stage('Build POS Image') {
             steps {
                 sh 'docker build -f devops/docker/pos-system.Dockerfile -t "${IMAGE}" .'
             }
         }
+
+        // 11. Integration setup — start the built image with a fresh SQL Server database.
+        stage('Integration — Start App') {
+            steps {
+                sh '''
+                    set +x
+                    export SYSTEM_IMAGE="${IMAGE}"
+                    docker compose -p "${CI_COMPOSE_PROJECT}" -f "${CI_COMPOSE_FILE}" up -d --wait app
+                '''
+            }
+        }
+
+        // 12. API checks — verify the health endpoints and product API respond over HTTP.
+        stage('Integration — API Health') {
+            steps {
+                sh '''
+                    for i in $(seq 1 60); do
+                        if curl -fsS "http://127.0.0.1:${POS_CI_PORT}/health/live" >/dev/null 2>&1; then
+                            break
+                        fi
+                        sleep 2
+                    done
+                    curl -fsS -o /dev/null -w "health/live HTTP %{http_code}\\n" "http://127.0.0.1:${POS_CI_PORT}/health/live"
+                    curl -fsS -o /dev/null -w "health HTTP %{http_code}\\n" "http://127.0.0.1:${POS_CI_PORT}/health"
+                    curl -fsS -o /dev/null -w "products HTTP %{http_code}\\n" "http://127.0.0.1:${POS_CI_PORT}/api/products"
+                ''' // poll liveness, then check health and API endpoints return HTTP 200
+            }
+        }
+
+        // 13. Smoke test — verify UI, 10 products/images, and 10 committed sales with stock updates.
+        stage('Integration — Smoke Test') {
+            steps {
+                sh '''
+                    set +x
+                    POS_BASE_URL="http://127.0.0.1:${POS_CI_PORT}" python3 devops/scripts/smoke_test.py
+                '''
+            }
+        }
     }
 
     post {
-        success { echo 'POS pipeline PASSED — frontend, backend, Floci checks, and image build succeeded.' }
+        always {
+            // Always remove the disposable app/database stack; leave Floci running for inspection.
+            sh 'docker compose -p "${CI_COMPOSE_PROJECT}" -f "${CI_COMPOSE_FILE}" down -v --remove-orphans || true'
+        }
+        success { echo 'POS pipeline PASSED — frontend, backend, Floci, and integration tests succeeded.' }
         failure { echo 'POS pipeline FAILED — inspect the failing stage console output.' }
     }
 }
