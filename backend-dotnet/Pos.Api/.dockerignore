@@ -1,0 +1,17 @@
+# Build artifacts
+bin/
+obj/
+**/bin/
+**/obj/
+publish/
+**/publish/
+
+# Dependencies / tooling
+node_modules/
+**/node_modules/
+.git/
+.gitignore
+
+# Logs
+*.log
+**/*.log

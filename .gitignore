@@ -21,7 +21,7 @@ desktop-application/
 .DS_Store
 
 # Angular
-frontend/.angular/
+frontend-angular/.angular/
 
 # Env / local
 *.env

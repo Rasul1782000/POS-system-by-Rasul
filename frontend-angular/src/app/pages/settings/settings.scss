@@ -1,0 +1,26 @@
+:host { display: block; height: 100vh; }
+* { box-sizing: border-box; }
+.app { display: flex; height: 100vh; background: #eef6f1; font-family: Inter, "Segoe UI", Arial, sans-serif; color: #1f2937; }
+.page { flex: 1; min-width: 0; padding: 28px; overflow: auto; }
+
+.header { display:grid; grid-template-columns: minmax(0,1fr) auto; align-items:center; gap: 14px 24px; padding-bottom: 18px; margin-bottom: 20px; border-bottom: 1px solid #e8efea; }
+.eyebrow { margin:0; color:#94a3b8; font-size: 13px; font-weight:600; }
+h1 { margin: 4px 0 0; font-size: 30px; line-height:1.15; color:#1e293b; letter-spacing:-0.02em; }
+.sub { margin:6px 0 0; color:#94a3b8; font-size: 13px; }
+.header-actions { display:flex; gap: 10px; align-items:center; justify-content:flex-end; flex-wrap:wrap; }
+.btn-secondary { height: 42px; padding: 0 16px; border-radius: 12px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; font-weight:600; color:#334155; }
+.btn-secondary:hover { background:#f8fafc; }
+.grid { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.card { background:#fff; border:1px solid #e8efea; border-radius: 20px; padding: 22px; box-shadow: 0 10px 30px rgba(40,90,60,.06); }
+.card h2 { margin:0 0 16px; font-size: 18px; color:#1e293b; }
+.row { display:flex; justify-content:space-between; gap: 16px; padding: 10px 0; border-bottom:1px solid #f1f5f9; font-size: 14px; }
+.row:last-of-type { border-bottom: none; }
+.label { color:#64748b; }
+.value { color:#0f172a; font-weight:600; text-align:right; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
+.hint { margin: 14px 0 0; color:#64748b; font-size: 13px; line-height: 1.6; }
+.muted { color:#64748b; font-size: 14px; }
+.error { color:#b91c1c; background:#fef2f2; border:1px solid #fecaca; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 10px; }
+.actions { margin-top: 16px; }
+@media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .page { padding: 18px; } .header { grid-template-columns: 1fr; align-items:start; } .header-actions { justify-content:flex-start; } .row { flex-direction:column; align-items:flex-start; } .value { text-align:left; } }

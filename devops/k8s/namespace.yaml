@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pos
+  labels:
+    name: pos
+    app.kubernetes.io/name: pos
+    app.kubernetes.io/part-of: pos-system
+    environment: production

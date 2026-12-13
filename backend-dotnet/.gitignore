@@ -1,0 +1,17 @@
+/bin/
+/obj/
+/publish/
+/*.user
+/*.userosscache
+/*.suo
+/*.DotSettings.user
+.vs/
+.idea/
+*.cache
+*.nupkg
+.env
+node_modules/
+npm-debug.log
+yarn-error.log
+/.fleet
+/.zed

@@ -1,0 +1,10 @@
+---
+
+floci_host: localhost
+floci_port: 4577
+floci_ca_url: "http://{{ floci_host }}:{{ floci_port }}/_floci/tls-cert"
+floci_metadata_url: "https://{{ floci_host }}:{{ floci_port }}/metadata/endpoints"
+
+floci_container_name: floci-az
+floci_image: "floci/floci-az:latest"
+floci_network_name: pos-net

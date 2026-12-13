@@ -1,8 +1,6 @@
-# Starts the .NET API (https://localhost:5002) and Angular dev server (http://127.0.0.1:4200)
-# as detached background processes. Logs are written to .dev-logs/.
 $root = Split-Path -Parent $MyInvocation.MyCommand.Definition
-$backendDir = Join-Path $root 'backend\Pos.Api'
-$frontendDir = Join-Path $root 'frontend'
+$backendDir = Join-Path $root 'backend-dotnet\Pos.Api'
+$frontendDir = Join-Path $root 'frontend-angular'
 $logDir = Join-Path $root '.dev-logs'
 
 $startBackend = $true

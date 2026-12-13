@@ -1,0 +1,98 @@
+
+- name: Provision infrastructure
+  hosts: build_nodes:deploy_nodes:floci
+  gather_facts: false
+  become: true
+
+  tasks:
+        - name: Install base packages
+      ansible.builtin.package:
+        name: "{{ item }}"
+        state: present
+      loop: ["git", "curl", "unzip", "jq"]
+
+        - name: Install Docker CE
+      block:
+        - name: Ensure apt repo keys exist
+          ansible.builtin.apt_key:
+            url: "https://download.docker.com/linux/debian/gpg"
+            state: present
+          when: ansible_facts['os_family'] == 'Debian'
+
+        - name: Add Docker repository
+          ansible.builtin.apt_repository:
+            repo: "deb [arch=amd64] https://download.docker.com/linux/debian $(lsb_release -cs) stable"
+            state: present
+            update_cache: true
+          when: ansible_facts['os_family'] == 'Debian'
+
+        - name: Install docker ce packages
+          ansible.builtin.apt:
+            name: ["docker-ce", "docker-ce-cli", "containerd.io", "docker-buildx-plugin", "docker-compose-plugin"]
+            state: present
+          when: ansible_facts['os_family'] == 'Debian'
+
+        - name: Download kubectl
+      ansible.builtin.get_url:
+        url: "https://dl.k8s.io/release/v1.30.0/bin/linux/amd64/kubectl"
+        dest: "/usr/local/bin/kubectl"
+        mode: '0755'
+
+        - name: Download Terraform
+      ansible.builtin.get_url:
+        url: "https://releases.hashicorp.com/terraform/1.8.5/terraform_1.8.5_linux_amd64.zip"
+        dest: "/tmp/terraform_1.8.5_linux_amd64.zip"
+
+    - name: Install Terraform binary
+      ansible.builtin.unarchive:
+        src: "/tmp/terraform_1.8.5_linux_amd64.zip"
+        dest: "/usr/local/bin"
+        remote_src: true
+        creates: "/usr/local/bin/terraform"
+
+        - name: Install pip packages
+      ansible.builtin.pip:
+        name: ["pyyaml", "requests"]
+        state: present
+
+        - name: Fetch floci CA cert
+      ansible.builtin.uri:
+        url: "http://localhost:4577/_floci/tls-cert"
+        dest: "/tmp/floci-az.crt"
+        mode: '0644'
+        validate_certs: false
+      register: floci_ca_fetch
+      until: floci_ca_fetch.status == 200
+      retries: 10
+      delay: 3
+      changed_when: false
+
+    - name: Install CA into trust store (Debian)
+      ansible.builtin.copy:
+        src: "/tmp/floci-az.crt"
+        dest: "/usr/local/share/ca-certificates/floci-az.crt"
+        mode: '0644'
+      when: ansible_facts['os_family'] == 'Debian'
+
+    - name: Refresh Debian CA trust
+      ansible.builtin.command: update-ca-certificates --fresh
+      when: ansible_facts['os_family'] == 'Debian'
+
+        - name: Ensure floci Docker network
+      community.docker.docker_network:
+        name: pos-net
+        driver: bridge
+        state: present
+
+        - name: Run floci-az emulator
+      community.docker.docker_container:
+        name: floci-az
+        image: "floci/floci-az:latest"
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "4577:4577"
+        env:
+          FLOCI_AZ_TLS_ENABLED: "true"
+        networks:
+          - name: pos-net

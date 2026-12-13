@@ -1,0 +1,263 @@
+
+<div class="top-announcement">
+  <div class="app-container top-announcement__inner">
+    <div class="top-announcement__left">
+      <div class="top-socials">
+        <a href="#" class="top-social-link" aria-label="Twitter">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+        </a>
+        <a href="#" class="top-social-link" aria-label="YouTube">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M23.498 6.163a3.003 3.003 0 00-2.11-2.11C19.518 3.5 12 3.5 12 3.5s-7.518 0-9.388.553a3.003 3.003 0 00-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 002.11 2.11C4.482 20.5 12 20.5 12 20.5s7.518 0 9.388-.553a3.003 3.003 0 002.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </a>
+        <a href="#" class="top-social-link" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </a>
+        <a href="#" class="top-social-link" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204 013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+        </a>
+      </div>
+      <span class="top-announcement__divider">|</span>
+      <span class="top-announcement__delivery-text">Free Delivery on Orders Above AED 150</span>
+    </div>
+    <div class="top-announcement__right">
+      <a class="top-announcement__link" routerLink="/orders">Track Order</a>
+      <a class="top-announcement__link" routerLink="/contact">Help</a>
+      <span class="top-announcement__divider">|</span>
+      
+      
+      <button class="top-region-btn" (click)="changeRegion()">
+        @if (region()) {
+          <span>📍 {{ region()!.name }} ({{ region()!.currency }})</span>
+        } @else {
+          <span>📍 Deliver Location</span>
+        }
+      </button>
+
+      
+      <div class="top-lang-dropdown">
+        <span>🌐 </span>
+        <select (change)="setLang($any($event.target).value)" [value]="lang()">
+          @for (l of languages(); track l.code) {
+            <option [value]="l.code">{{ l.native }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<header class="site-header">
+  <div class="app-container site-header__inner">
+    
+    <a class="site-header__brand" routerLink="/">
+      <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--green); margin-inline-end: 8px;">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 0 1-8 0"/>
+      </svg>
+      <span class="site-header__logo-text">Bab Al Awir</span>
+    </a>
+
+    
+    <div class="site-header__search">
+      <select class="site-header__search-category" [value]="selectedCategory()" (change)="selectedCategory.set($any($event.target).value)">
+        <option value="">Select Category</option>
+        @for (cat of categories(); track cat.id) {
+          <option [value]="cat.id">{{ name(cat) }}</option>
+        }
+      </select>
+      <input type="text" class="site-header__search-input" placeholder="Search product..." [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" (keyup.enter)="search()" />
+      <button type="button" class="site-header__search-btn" aria-label="Search" (click)="search()">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      </button>
+    </div>
+
+    
+    <div class="site-header__actions">
+      
+      <div class="site-header__user">
+        @if (loggedIn()) {
+          <a class="header-action-user" routerLink="/profile">Hi, {{ loggedIn()!.name }}</a>
+          <span class="header-action-sep">/</span>
+          <button class="header-action-logout-btn" (click)="logout()">Logout</button>
+        } @else {
+          <a class="header-action-user" routerLink="/login">REGISTER / LOGIN</a>
+        }
+      </div>
+
+      
+      <a class="header-action-icon-btn" routerLink="/wishlist" aria-label="Wishlist">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06 1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+        <span class="action-badge">{{ wishlistCount() }}</span>
+      </a>
+
+      
+      <button type="button" class="header-action-icon-btn theme-toggle-btn" aria-label="Toggle theme" (click)="toggleTheme()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/>
+          <line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      </button>
+
+      
+      <button type="button" class="header-action-icon-btn" aria-label="Cart" (click)="toggleCart()">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="20" r="1.4" />
+          <circle cx="18" cy="20" r="1.4" />
+          <path d="M2 3h2.2l2.1 11.4a1.6 1.6 0 0 0 1.6 1.3h9.2a1.6 1.6 0 0 0 1.6-1.2L21 7H5.4" />
+        </svg>
+        <span class="action-badge">{{ itemCount() }}</span>
+      </button>
+    </div>
+  </div>
+
+  
+  <div class="sub-nav">
+    <div class="app-container sub-nav__inner">
+      <div class="sub-nav__left">
+        <div class="nav-categories-dropdown" [class.hoverable]="!isHome()">
+          <a class="nav-categories-btn" routerLink="/categories">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-inline-end: 8px;">
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+            All Categories
+            <span class="btn-arrow">▼</span>
+          </a>
+          
+          @if (!isHome()) {
+            <div class="nav-categories-list animate-fade-in">
+              @for (cat of categories(); track cat.id) {
+                <a [routerLink]="'/section/' + cat.slug" class="nav-category-item">
+                  <span class="cat-icon">{{ cat.icon }}</span>
+                  <span class="cat-name">{{ name(cat) }}</span>
+                </a>
+              }
+            </div>
+          }
+        </div>
+
+        <nav class="sub-nav__menu" aria-label="Main Navigation">
+          <a class="sub-nav__link" routerLink="/home" routerLinkActive="is-active">Home</a>
+          <a class="sub-nav__link" routerLink="/products" routerLinkActive="is-active">Shop</a>
+          <a class="sub-nav__link" routerLink="/offers" routerLinkActive="is-active">Offers</a>
+          <a class="sub-nav__link" routerLink="/about" routerLinkActive="is-active">About Us</a>
+          <a class="sub-nav__link" routerLink="/contact" routerLinkActive="is-active">Contact Us</a>
+        </nav>
+      </div>
+
+      <div class="sub-nav__right">
+        
+        <a href="tel:+97140000000" class="sub-nav__support">
+          <div class="support-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </div>
+          <div class="support-text">
+            <span class="support-phone">+971 4 000 0000</span>
+            <span class="support-label">Customer Support</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <app-cart class="cart-drawer-container" [class.open]="isVisible()" />
+  <div class="cart-overlay" (click)="toggleCart()" [class.visible]="isVisible()"></div>
+  <app-toast />
+</header>
+
+<main id="main" class="site-main">
+  <router-outlet />
+</main>
+
+
+<footer class="site-footer">
+  <div class="app-container">
+    <div class="footer-newsletter">
+      <div class="footer-newsletter__text">
+        <h3 class="footer-newsletter__title">Get Fresh Deals in Your Inbox</h3>
+        <p class="footer-newsletter__sub">Subscribe to receive exclusive offers, new arrivals and weekly grocery deals.</p>
+      </div>
+      <form class="footer-newsletter__form" (ngSubmit)="$event.preventDefault()">
+        <input type="email" placeholder="Enter your email address" class="footer-newsletter__input" />
+        <button type="submit" class="footer-newsletter__btn">Subscribe</button>
+      </form>
+    </div>
+  </div>
+  <div class="app-container site-footer__grid">
+    <div class="footer-col">
+      <h4 class="footer-col__title">Shop</h4>
+      <ul>
+        <li><a routerLink="/section/fruits">Fruits & Vegetables</a></li>
+        <li><a routerLink="/section/dairy-eggs">Dairy & Eggs</a></li>
+        <li><a routerLink="/section/meats">Meat & Seafood</a></li>
+        <li><a routerLink="/section/bakery-bread">Bakery</a></li>
+        <li><a routerLink="/section/beverages">Beverages</a></li>
+        <li><a routerLink="/section/household">Household</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4 class="footer-col__title">Customer Service</h4>
+      <ul>
+        <li><a routerLink="/contact">Contact Us</a></li>
+        <li><a routerLink="/faq">Help Center</a></li>
+        <li><a routerLink="/orders">Track Order</a></li>
+        <li><a routerLink="/delivery-options">Delivery Information</a></li>
+        <li><a routerLink="/returns">Returns Policy</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4 class="footer-col__title">About Bab Al Awir</h4>
+      <ul>
+        <li><a routerLink="/about">About Us</a></li>
+        <li><a routerLink="/brands">Our Brands</a></li>
+        <li><a routerLink="/news">News</a></li>
+        <li><a routerLink="/store-locations">Store Locations</a></li>
+        <li><a routerLink="/privacy-policy">Privacy Policy</a></li>
+        <li><a routerLink="/terms">Terms & Conditions</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4 class="footer-col__title">Download App</h4>
+      <div class="footer-app-badges">
+        <a href="#" class="app-badge">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M17.05 20.28c-.98.67-1.91.93-3.05.93-1.14 0-2.07-.26-3.05-.93L12 18.68l-.05.33-1.9-1.53c-.98-.67-1.91-.93-3.05-.93s-2.07.26-3.05.93L.05 20.28V3.72l8.95 6.38c.98.67 1.91.93 3.05.93s2.07-.26 3.05-.93L23.95 3.72v16.56z"/></svg>
+          <span>Google Play</span>
+        </a>
+        <a href="#" class="app-badge">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.4 2.83M13 3.5c.73-.83 1.21-1.96 1.07-3.11-1.05.05-2.31.71-3.06 1.58-.67.79-1.25 2.05-1.09 3.13 1.17.09 2.36-.64 3.08-1.6"/></svg>
+          <span>App Store</span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="app-container site-footer__bottom">
+    <span>&copy; 2026 Bab Al Awir. All rights reserved.</span>
+    <div class="footer-social">
+      <a href="#" aria-label="Facebook">f</a>
+      <a href="#" aria-label="Twitter">t</a>
+      <a href="#" aria-label="Instagram">i</a>
+      <a href="#" aria-label="LinkedIn">in</a>
+    </div>
+  </div>
+  <div class="app-container footer-payments">
+    <span class="footer-payments__label">We Accept:</span>
+    <span class="footer-payments__icons">VISA | Mastercard | Apple Pay | Cash on Delivery</span>
+  </div>
+</footer>

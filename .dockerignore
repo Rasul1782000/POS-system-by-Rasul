@@ -1,0 +1,17 @@
+.git
+.dev-logs
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+**/.terraform/
+**/publish/
+**/coverage/
+**/*.log
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pfx
+**/*.pem
+**/*.key

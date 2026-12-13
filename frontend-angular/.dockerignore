@@ -1,0 +1,16 @@
+# Dependencies / cached builds
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.angular/
+**/.angular/
+
+# VCS / editor files
+.git/
+.gitignore
+.vscode/
+
+# Logs
+*.log
+**/*.log

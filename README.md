@@ -15,30 +15,37 @@ A desktop-ready Point of Sale (POS) system for a supermarket/grocery workflow, b
 
 ## Tech stack
 
-### Backend (`backend/`)
+### Backend (`backend-dotnet/`)
 - .NET 10 / ASP.NET Core Web API
 - Entity Framework Core + SQL Server (LocalDB by default)
 - SignalR (real-time stock updates)
 - QRCoder + QuestPDF/ESCPOS-related services (receipt/QR support)
 - Swagger/OpenAPI (development)
 
-### Frontend (`frontend/`)
+### Frontend (`frontend-angular/`)
 - Angular 21 (standalone components)
 - TypeScript
 - RxJS
 
 ### Desktop
-- `backend/Pos.Desktop` (Photino.NET) — native desktop wrapper for the web app
+- `backend-dotnet/Pos.Desktop` (Photino.NET) — native desktop wrapper for the web app
 
 ## Project structure
 
 ```text
 .
-├── backend/
+├── backend-dotnet/
 │   ├── Pos.Api/            # ASP.NET Core API + serves built frontend from wwwroot
 │   ├── Pos.Desktop/        # Photino desktop shell (Windows desktop EXE)
 │   └── PosBackend.slnx     # .NET solution
-└── frontend/               # Angular frontend source
+├── frontend-angular/       # Angular frontend source
+└── devops/
+    ├── docker/             # API, frontend, and legacy PHP Dockerfiles
+    ├── infra/
+    │   ├── terraform/      # Floci Azure (default) + real Azure overrides
+    │   └── ansible/        # Build/deploy node provisioning
+    ├── k8s/                # Namespace, ConfigMap/Secret, Deployments, Services
+    └── Jenkinsfile         # Build, test, Docker, Terraform, gated K8s rollout
 ```
 
 ## Prerequisites
@@ -61,7 +68,7 @@ Starts both the API and the Angular dev server as detached background processes,
 ### 1) Run the backend API
 
 ```powershell
-cd backend/Pos.Api
+cd backend-dotnet/Pos.Api
 dotnet run --no-launch-profile
 ```
 
@@ -74,14 +81,14 @@ Swagger: `https://localhost:5002/swagger` (Development environment only)
 ### 2) Run the frontend (Angular dev server)
 
 ```powershell
-cd frontend
+cd frontend-angular
 npm install
 npm start -- --host 127.0.0.1 --port 4200
 ```
 
 Frontend: `http://127.0.0.1:4200`
 
-> The frontend uses a relative `/api` base URL (`frontend/src/environments/environment.ts`); `frontend/proxy.conf.json` proxies `/api` to `https://localhost:5002`. Unknown `/api` paths return JSON 404, while the backend root serves the built Angular app via SPA fallback.
+> The frontend uses a relative `/api` base URL (`frontend-angular/src/environments/environment.ts`); `frontend-angular/proxy.conf.json` proxies `/api` to `https://localhost:5002`. Unknown `/api` paths return JSON 404, while the backend root serves the built Angular app via SPA fallback.
 
 ## Default seeded admin (local/dev)
 
@@ -108,14 +115,14 @@ On startup, the API ensures the database is created and seeds a default admin us
 ### Build frontend
 
 ```powershell
-cd frontend
+cd frontend-angular
 npm run build
 ```
 
 ### Build backend
 
 ```powershell
-cd backend
+cd backend-dotnet
 dotnet build .\PosBackend.slnx -c Release
 ```
 
@@ -125,24 +132,24 @@ From the project root:
 
 ```powershell
 # 1) Build Angular
-cd .\frontend
+cd .\frontend-angular
 npm run build
 
 # 2) Copy Angular build output to API wwwroot
-robocopy .\dist\frontend-angular\browser ..\backend\Pos.Api\wwwroot /MIR
+robocopy .\dist\frontend-angular\browser ..\backend-dotnet\Pos.Api\wwwroot /MIR
 
 # 3) Publish API (self-contained)
 cd ..
-dotnet publish .\backend\Pos.Api\Pos.Api.csproj -c Release -r win-x64 --self-contained true -o .\backend\publish\desktop-app
+dotnet publish .\backend-dotnet\Pos.Api\Pos.Api.csproj -c Release -r win-x64 --self-contained true -o .\backend-dotnet\publish\desktop-app
 
 # 4) Publish desktop shell into the same folder
-dotnet publish .\backend\Pos.Desktop\Pos.Desktop.csproj -c Release -r win-x64 --self-contained true -o .\backend\publish\desktop-app
+dotnet publish .\backend-dotnet\Pos.Desktop\Pos.Desktop.csproj -c Release -r win-x64 --self-contained true -o .\backend-dotnet\publish\desktop-app
 ```
 
 Run:
 
 ```powershell
-.\backend\publish\desktop-app\Pos.Desktop.exe
+.\backend-dotnet\publish\desktop-app\Pos.Desktop.exe
 ```
 
 > Keep `Pos.Desktop.exe` and `Pos.Api.exe` in the same published folder.
@@ -152,16 +159,43 @@ Run:
 - The app uses `EnsureCreated()` on startup (no EF migrations workflow in this repo).
 - Receipt printing/cash drawer uses Windows printer APIs; hardware features require a compatible Windows printer setup.
 - If you clean `bin/obj` while the API is running, restart the API (`dotnet run`) so dependencies are rebuilt.
-- Storefront (showcase) pages call `/api/storefront/*` through `frontend/src/app/core/api.service.ts`. Products and categories come live from `PosDb`; the other static content is served from `backend/Pos.Api/Data/storefront.json`, generated from the legacy `backend/config/dummy.php`. To regenerate (run from `backend/`):
+- Storefront (showcase) pages call `/api/storefront/*` through `frontend-angular/src/app/core/api.service.ts`. Products and categories come live from `PosDb`; the other static content is served from `backend-dotnet/Pos.Api/Data/storefront.json`, generated from the legacy `backend-dotnet/config/dummy.php`. To regenerate (run from `backend-dotnet/`):
   ```powershell
   php -r '$d=require "./config/dummy.php"; file_put_contents("./Pos.Api/Data/storefront.json", json_encode($d, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT));'
   ```
 - After changing Angular code, rebuild and sync the backend-hosted copy so `https://localhost:5002` serves the current UI:
   ```powershell
-  cd .\frontend
+  cd .\frontend-angular
   npm run build
-  robocopy .\dist\frontend-angular\browser ..\backend\Pos.Api\wwwroot /MIR
+  robocopy .\dist\frontend-angular\browser ..\backend-dotnet\Pos.Api\wwwroot /MIR
   ```
+
+## CI/CD + Infrastructure (Docker / Kubernetes)
+
+`devops/Jenkinsfile` is a multi-stage declarative pipeline for a **Linux** Jenkins
+agent with Docker Compose, .NET SDK 10, Node 24, Python 3, and Trivy. Set the
+Jenkins Pipeline script path to `devops/Jenkinsfile` and add a Secret text
+credential named `pos-ci-sql-password` for the temporary CI database.
+
+The pipeline checks the database first using an isolated SQL Server, audits NuGet
+and npm dependencies, scans source/secrets/infrastructure, runs backend and
+frontend unit tests, and builds a single `pos-system` image. The combined image
+contains the Angular production bundle served by the .NET API. CI then starts it
+against the temporary database and verifies the UI, 10 image-backed products,
+10 completed transactions, persisted totals, and stock updates. It scans the
+image before optional registry publishing or an approval-gated Kubernetes rollout.
+
+The Docker image is a web/API runtime, not the native Photino Windows desktop
+shell. To build and open the combined UI locally:
+
+```powershell
+docker build -t pos-system:local -f devops/docker/pos-system.Dockerfile .
+docker run --rm -p 8080:8080 pos-system:local
+```
+
+Open `http://localhost:8080`. Kubernetes manifests live in `devops/k8s/`
+(`kubectl apply -k devops/k8s/`). Terraform and Ansible documentation remains in
+`devops/infra/`.
 
 ## License
 

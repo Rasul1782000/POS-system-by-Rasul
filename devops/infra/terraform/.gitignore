@@ -1,0 +1,11 @@
+# Local Terraform state and working files - never commit these.
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfplan
+
+# Local certificates downloaded during floci setup.
+floci-az.crt
+terraform-ca-bundle.pem
