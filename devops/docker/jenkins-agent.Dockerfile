@@ -35,7 +35,7 @@ RUN curl -fsSLo /tmp/dotnet-install.sh https://dot.net/v1/dotnet-install.sh \
 RUN TRIVY_VER=$(curl -fsSL https://api.github.com/repos/aquasecurity/trivy/releases/latest \
         | sed -n 's/.*"tag_name": "v\([^"]*\)".*/\1/p' | head -1) \
     && curl -fsSLo /tmp/trivy.tgz \
-        "https://github.com/aquasec/trivy/releases/download/v${TRIVY_VER}/trivy_${TRIVY_VER}_Linux-64bit.tar.gz" \
+        "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VER}/trivy_${TRIVY_VER}_Linux-64bit.tar.gz" \
     && tar -xzf /tmp/trivy.tgz -C /usr/local/bin trivy \
     && chmod +x /usr/local/bin/trivy \
     && rm -f /tmp/trivy.tgz
